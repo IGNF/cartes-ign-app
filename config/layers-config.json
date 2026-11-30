@@ -85,14 +85,15 @@
       "format": "image/png"
     },
     "GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN$WMTS": {
+      "new": true,
       "title": "Carte des pentes",
-      "description": "Représentation des classes de pentes supérieures à 30°, 35°, 40°, et 45° obtenues par traitement automatique du modèle numérique de terrain RGE ALTI de l’IGN au pas de 1m. La représentation des pentes n’engage pas la responsabilité de l’IGN.",
+      "description": "Représentation des classes de pentes supérieures à 30°, 35°, 40°, et 45° obtenues par traitement automatique du modèle numérique de terrain LiDAR HD au pas de 5m lissé à 2m. La représentation des pentes n'engage pas la responsabilité de l'IGN.",
       "source": "IGN",
-      "maj": "Mars 2020",
+      "maj": "Novembre 2026",
       "interactive": false,
       "serverUrl": "https://data.geopf.fr/wmts",
       "minNativeZoom": 0,
-      "maxNativeZoom": 17,
+      "maxNativeZoom": 16,
       "format": "image/png",
       "defaultOpacity": 75
     },
@@ -271,7 +272,6 @@
       "format": "image/png"
     },
     "DATATOURISME.FMA$TMS": {
-      "new": true,
       "interactive": true,
       "serverUrl": "pmtiles://https://data.geopf.fr/chunk/telechargement/download/DATATOURISME.FMA/archive/data.pmtiles",
       "title": "Animations locales",
@@ -282,7 +282,6 @@
       "maj": "Juin 2026, mise à jour quotidienne"
     },
     "IGNF_SENTIERS-RANDONNEE-BALISES$TMS": {
-      "new": true,
       "serverUrl": "https://data.geopf.fr/private/tms/1.0.0/",
       "interactive": true,
       "title": "Sentiers de randonnée balisés",
@@ -293,7 +292,6 @@
       "maj": "Novembre 2026"
     },
     "HIKING.GEOTREK$TMS": {
-      "new": true,
       "title": "Idées rando",
       "interactive": true,
       "description": "Randonnées proposées par des partenaires de référence (parcs nationaux et régionaux, collectivités territoriales, offices de tourisme, etc.).<br>Sont représentés des itinéraires dédiés aux activités pédestres, cyclistes et équestres.<br>Leur répartition sur le territoire est variable, car elle dépend des partenariats établis avec ces acteurs.",
@@ -302,6 +300,16 @@
       "serverUrl": "pmtiles://https://data.geopf.fr/chunk/telechargement/download/HIKING.GEOTREK/archive/data.pmtiles",
       "format": "application/vnd.pmtiles",
       "styles": ["https://ignf.github.io/cartes-ign-app/geotrek.json", "data/geotrek.json"]
+    },
+    "TRACES.RANDO.HIVERNALE$TMS": {
+      "new": true,
+      "title": "Traces de randonnée hivernale",
+      "description": "Actuellement, seules les données relatives aux traces de randonnées hivernales dans les Alpes et les Pyrénées sont disponibles. Les données des autres massifs seront publiées ultérieurement.<br /><br />Les traces de randonnée hivernale sont produites et mises à jour par la <a href='https://fondation.petzl.com'>Fondation Petzl</a> en coopération avec <a href='https://www.skitourenguru.com/'>Skitourenguru</a>. Ces traces représentent la majorité des itinéraires empruntés chaque hiver par les pratiquants de sports de neige. Elles ont été dessinées afin d’éviter autant que possible les terrains les plus exposés aux avalanches. Les passages à pied, en pointillés, représentent les secteurs où le risque de glissade dangereuse est accru.<br />Pour signaler une erreur dans un tracé ou suggérer une modification, contactez la Fondation Petzl sur <a href='mailto:randohiver@fondation-petzl.org'>randohiver@fondation-petzl.org</a>.",
+      "source": "Fondation Petzl",
+      "format": "application/x-protobuf",
+      "quickLookUrl": "https://ignf.github.io/cartes-ign-app/img/layers/TRACES.RANDO.HIVERNALE.jpg",
+      "styles": ["https://ignf.github.io/cartes-ign-app/rando-hivernale.json", "data/rando-hivernale.json"],
+      "maj": "Novembre 2026"
     },
 
     "GEOGRAPHICALGRIDSYSTEMS.MAPS.SCAN25TOUR$WMTS": {

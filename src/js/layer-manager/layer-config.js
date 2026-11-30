@@ -16,6 +16,7 @@
  * @todo prévoir le multi couche pour les couches vecteurs tuilés
  */
 
+import Globals from "../globals";
 import { config } from "../utils/config-utils";
 
 /**
@@ -70,6 +71,14 @@ const getLayerProps = (id) => {
   var defaultOpacity = props.defaultOpacity || 100;
   var quickLookUrl = props.quickLookUrl || "data/img/layers/" + id.split("$")[0] + ".jpg";
   var legendUrl = props.legendUrl || "data/img/legends/" + id.split("$")[0] + ".png";
+  if (!Globals.online) {
+    if (!quickLookUrl.startsWith("data/img/layers/")) {
+      quickLookUrl = "data/img/layers/" + id.split("$")[0] + ".jpg";
+    }
+    if (!legendUrl.startsWith("data/img/legends/")) {
+      legendUrl = "data/img/legends/" + id.split("$")[0] + ".png";
+    }
+  }
 
   return {
     layer: id.split("$")[0],
