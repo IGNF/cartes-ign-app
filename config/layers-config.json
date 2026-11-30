@@ -87,13 +87,13 @@
     "GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN$WMTS": {
       "new": true,
       "title": "Carte des pentes",
-      "description": "Représentation des classes de pentes supérieures à 30°, 35°, 40°, et 45° obtenues par traitement automatique du modèle numérique de terrain LiDAR HD de l’IGN. La représentation des pentes n’engage pas la responsabilité de l’IGN.",
+      "description": "Représentation des classes de pentes supérieures à 30°, 35°, 40°, et 45° obtenues par traitement automatique du modèle numérique de terrain LiDAR HD au pas de 5m lissé à 2m. La représentation des pentes n'engage pas la responsabilité de l'IGN.",
       "source": "IGN",
       "maj": "Novembre 2026",
       "interactive": false,
       "serverUrl": "https://data.geopf.fr/wmts",
       "minNativeZoom": 0,
-      "maxNativeZoom": 17,
+      "maxNativeZoom": 16,
       "format": "image/png",
       "defaultOpacity": 75
     },
