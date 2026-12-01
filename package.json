@@ -1,7 +1,7 @@
 {
   "name": "cartes-ign-app",
   "displayName": "Cartes IGN",
-  "version": "3.5.23",
+  "version": "3.5.24",
   "description": "Découvrez la France autrement et observez l’évolution du territoire",
   "main": "index.js",
   "engines": {
@@ -28,7 +28,7 @@
     "build:android:foss:dev": "npm run build:dev && npx cap sync && cd android && ./gradlew -PbuildFlavor=fdroid",
     "bump:version": "echo 'npm run bump:app:versions -- $1' > temp.sh && echo 'npm version $1 --git-tag-version false' >> temp.sh && echo 'git add -u && git commit -m \"$1\" && git tag v$1' >> temp.sh && sh temp.sh",
     "postbump:version": "rm temp.sh",
-    "bump:app:versions": "python bump_version.py"
+    "bump:app:versions": "python3 bump_version.py"
   },
   "keywords": [
     "ecosystem:capacitor"
