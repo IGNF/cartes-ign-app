@@ -47,6 +47,7 @@ jobs:
           cp www/data/sentiers-balises.json public/sentiers-balises.json
           cp www/data/plan-lidar.json public/plan-lidar.json
           cp www/data/rando-hivernale.json public/rando-hivernale.json
+          mkdir -p public/img/layers/
           cp www/data/img/layers/TRACES.RANDO.HIVERNALE.jpg public/img/layers/TRACES.RANDO.HIVERNALE.jpg
           sed -i 's/\"sprite\": \"data/\"sprite\": \"https:\/\/ignf.github.io\/cartes-ign-app\/data/g' public/mixte.json
           sed -i 's/\"sprite\": \"data/\"sprite\": \"https:\/\/ignf.github.io\/cartes-ign-app\/data/g' public/plan-ign-interactif-style.json
