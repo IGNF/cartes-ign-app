@@ -81,7 +81,7 @@
     "maplibre-gl": "6.16.0",
     "marked": "^18.0.7",
     "npm": "^12.2.2",
-    "p-limit": "^7.3.1",
+    "p-limit": "^7.3.3",
     "p-throttle": "^8.1.0",
     "pinch-zoom-js": "^2.3.5",
     "pmtiles": "^4.4.1",
