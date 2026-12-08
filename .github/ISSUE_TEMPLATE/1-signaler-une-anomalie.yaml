@@ -1,6 +1,8 @@
 name: 🐛 Signaler une anomalie
 description: Aidez nous à améliorer Cartes IGN en complétant ce rapport d'anomalie
-labels: [bug]
+labels:
+  - bug
+  - Repo github
 body:
   - type: textarea
     id: description
