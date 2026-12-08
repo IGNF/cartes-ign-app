@@ -533,7 +533,7 @@ button.maplibregl-ctrl-shrink {
 }
 
 
-@media not (min-width: 400px), not (min-aspect-ratio: 1/1) {
+@media screen and not (min-width: 400px), screen and not (min-aspect-ratio: 1/1) {
   #backTopLeftBtn.searching {
     box-shadow: unset;
     height: 44px;

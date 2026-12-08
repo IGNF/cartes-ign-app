@@ -58,7 +58,6 @@ module.exports = {
           path.resolve(__dirname, "src"),
           path.resolve(__dirname, "node_modules"),
         ],
-        exclude: /maplibre-gl[\/]/,
         use: {
           loader: "babel-loader",
           options: {
