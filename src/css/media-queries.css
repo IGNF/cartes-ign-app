@@ -1,4 +1,4 @@
-@media not (min-width: 400px), not (min-aspect-ratio: 1/1) {
+@media screen and not (min-width: 400px), screen and not (min-aspect-ratio: 1/1) {
   body.searching {
     overflow-y: scroll;
   }
