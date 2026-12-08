@@ -1,4 +1,4 @@
-name: Ticket uniquement repo
+name: 📁 Ticket non suivi par le projet
 description: Ticket libre, suivi uniquement dans le dépôt (pas dans le projet)
 labels: ["Repo github"]
 body:
