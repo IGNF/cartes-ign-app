@@ -1,0 +1,11 @@
+name: Ticket uniquement repo
+description: Ticket libre, suivi uniquement dans le dépôt (pas dans le projet)
+labels: ["Repo github"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Rédaction libre.
+    validations:
+      required: true
