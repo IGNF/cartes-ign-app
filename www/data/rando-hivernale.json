@@ -5,6 +5,7 @@
   "sources": {
     "trace": {
       "type": "vector",
+      "promoteId": "fid",
       "tiles": [
         "https://data.geopf.fr/tms/1.0.0/IGNF-TRACES-RANDO-HIVERNALE/{z}/{x}/{y}.pbf"
       ]
@@ -185,6 +186,42 @@
             ]
           ]
         ]
+      }
+    },
+    {
+      "id": "randonnee-hivernale-selection-halo",
+      "type": "line",
+      "metadata": {
+        "state": "selected"
+      },
+      "source": "trace",
+      "source-layer": "traces_rando_hivernale",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "hsla(10, 95%, 50%, 0.5)",
+        "line-width": 16,
+        "line-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 1, 0]
+      }
+    },
+    {
+      "id": "randonnee-hivernale-selection",
+      "type": "line",
+      "metadata": {
+        "state": "selected"
+      },
+      "source": "trace",
+      "source-layer": "traces_rando_hivernale",
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "rgba(30, 30, 30, 1)",
+        "line-width": 4,
+        "line-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 1, 0]
       }
     }
   ]
