@@ -6,6 +6,20 @@
 
 // styles personnalisés
 const layers = {
+  "line": {
+    id: "map-interactivity-line",
+    type: "line",
+    source: "",
+    layout: {
+      "line-cap": "round",
+      "line-join": "round",
+    },
+    paint: {
+      "line-color": "#307CCD",
+      "line-opacity": 0.85,
+      "line-width": 6,
+    }
+  },
   "point": {
     id: "map-interactivity-point",
     type: "circle",

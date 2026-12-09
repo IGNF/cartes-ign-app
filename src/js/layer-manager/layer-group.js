@@ -5,6 +5,7 @@
  */
 
 import Globals from "../globals";
+import { withDefaultSelectionStyles } from "../map-interactivity/selection-styles";
 
 // Pour le passage en couleur après passage en noir et blanc
 const originalLayerColors = {};
@@ -22,6 +23,7 @@ const originalLayerOpacity = {};
  */
 const addGroup = (id, layers, beforeId) => {
   var beforeLayerId = normalizeBeforeId(beforeId);
+  layers = withDefaultSelectionStyles(layers);
   for (var i = 0; i < layers.length; i++) {
     addLayerToGroup(id, layers[i], beforeLayerId, true);
   }
@@ -42,10 +44,10 @@ const addLayerToGroup = (groupId, layer, beforeId, ignoreBeforeIdCheck) => {
   } else if (!beforeId && !ignoreBeforeIdCheck) {
     beforeId = getLayerIdFromIndex(getGroupFirstLayerId(groupId) - 1);
   }
-  if (layer.type !== "raster") {
-    layer.id += `$$$${groupId}`;
-  }
-  var groupedLayer = Object.assign({}, layer, {metadata: Object.assign({}, layer.metadata || {}, {group: groupId})});
+  var groupedLayer = Object.assign({}, layer, {
+    id: layer.type === "raster" ? layer.id : `${layer.id}$$$${groupId}`,
+    metadata: Object.assign({}, layer.metadata || {}, {group: groupId}),
+  });
   Globals.map.addLayer(groupedLayer, beforeId);
 };
 
@@ -123,22 +125,22 @@ const addOpacity = (id, value) => {
   for (var i = 0; i < layers.length; i++) {
     var layer = layers[i];
     if (layer.metadata && layer.metadata.group === id) {
-      if (layer.type === "symbol")  {
-        Globals.map.setPaintProperty(layer.id, "icon-opacity", value);
-        Globals.map.setPaintProperty(layer.id, "text-opacity", value);
-      } else {
-        if (!(layer.id in originalLayerOpacity)) {
-          originalLayerOpacity[layer.id] = Globals.map.getPaintProperty(layer.id, `${layer.type}-opacity`);
+      const properties = layer.type === "symbol" ? ["icon-opacity", "text-opacity"] : [`${layer.type}-opacity`];
+      originalLayerOpacity[layer.id] ??= {};
+      for (const property of properties) {
+        if (!(property in originalLayerOpacity[layer.id])) {
+          originalLayerOpacity[layer.id][property] = Globals.map.getPaintProperty(layer.id, property);
         }
-        // TODO: gérer quand l'opacity est sous forme de stops
-        const origOpacity = originalLayerOpacity[layer.id] ?? 1;
+        const origOpacity = originalLayerOpacity[layer.id][property] ?? 1;
         if (typeof origOpacity === "number") {
-          Globals.map.setPaintProperty(layer.id, `${layer.type}-opacity`, value * origOpacity);
+          Globals.map.setPaintProperty(layer.id, property, value * origOpacity);
+        } else if (Array.isArray(origOpacity)) {
+          Globals.map.setPaintProperty(layer.id, property, ["*", value, origOpacity]);
         } else {
-          Globals.map.setPaintProperty(layer.id, `${layer.type}-opacity`, value);
+          Globals.map.setPaintProperty(layer.id, property, value);
         }
         if (value === 1) {
-          Globals.map.setPaintProperty(layer.id, `${layer.type}-opacity`, originalLayerOpacity[layer.id]);
+          Globals.map.setPaintProperty(layer.id, property, originalLayerOpacity[layer.id][property]);
         }
       }
     }

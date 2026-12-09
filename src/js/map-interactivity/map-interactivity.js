@@ -105,6 +105,8 @@ class MapInteractivity {
     this.selectedSource = null;
     this.selectedToponyme = null;
     this.selectedNature = null;
+    this.selectedFeature = null;
+    this.selectedLayerId = null;
 
     // fonction d'event avec bind
     this.handleInfoOnMap = this.#getInfoOnMap.bind(this);
@@ -148,6 +150,11 @@ class MapInteractivity {
   #listeners() {
     this.map.once("click", this.handleInfoOnMapSafe);
     this.map.on("touchstart", this.handleCancelClick);
+    this.map.on("styledata", () => {
+      if (this.selectedFeature && !this.map.getLayer(this.selectedLayerId)) {
+        this.#clearFeatureState();
+      }
+    });
   }
 
   async #getInfoOnMap(ev) {
@@ -179,6 +186,8 @@ class MapInteractivity {
     features = features.filter( (feature) => {
       return !["isochrone", "location-precision"].includes(feature.source);
     });
+    // Les layers dédiés à la sélection ne doivent pas modifier les objets cliquables.
+    features = features.filter((feature) => feature.layer.metadata?.state !== "selected");
     // On retire les features issues des itinéraires my-account qui ne sont pas visibles
     features = features.filter( (feature) => {
       if (["my-account-line", "my-account-point"].includes(feature.source)) {
@@ -186,6 +195,18 @@ class MapInteractivity {
           return false;
         }
       }
+      return true;
+    });
+    const seenFeatures = new Set();
+    features = features.filter((feature) => {
+      if (feature.id === undefined || feature.id === null) {
+        return true;
+      }
+      const key = JSON.stringify([feature.source, feature.sourceLayer, feature.id, feature.layer.metadata?.group]);
+      if (seenFeatures.has(key)) {
+        return false;
+      }
+      seenFeatures.add(key);
       return true;
     });
     // On clique sur une feature tuile vectorielle
@@ -201,6 +222,7 @@ class MapInteractivity {
     if (Globals.backButtonState.split("-")[0].split("%")[0] === "position") {
       DOM.$backTopLeftBtn.click();
     }
+    this.#clearFeatureState();
     if (Globals.comparePoi.opened) {
       Globals.comparePoi.hideWindow();
     }
@@ -353,9 +375,9 @@ class MapInteractivity {
           this.map.on("moveend", this.handleUpdateHighlightedGeom);
         } else if (features[0].layer.id.split("$$$")[1] === "DATATOURISME.FMA$TMS") {
           type = "datatourisme";
-          await this.#highlightGFI(features[0].geometry, false);
+          await this.#highlightFeature(features[0]);
         } else {
-          await this.#highlightGFI(features[0].geometry, false);
+          await this.#highlightFeature(features[0]);
         }
         Globals.position.compute({
           lngLat: lngLat,
@@ -666,6 +688,31 @@ class MapInteractivity {
     throw new Error(this.emptyError);
   }
 
+  async #highlightFeature(feature) {
+    if (feature.id === undefined || feature.id === null) {
+      await this.#highlightGFI(feature.geometry, false);
+      return;
+    }
+    this.#clearSources();
+    this.selectedFeature = {
+      source: feature.source,
+      sourceLayer: feature.sourceLayer,
+      id: feature.id,
+    };
+    this.selectedLayerId = feature.layer.id;
+    this.map.setFeatureState(this.selectedFeature, { selected: true });
+  }
+
+  #clearFeatureState() {
+    if (this.selectedFeature) {
+      if (this.map.getSource(this.selectedFeature.source)) {
+        this.map.removeFeatureState(this.selectedFeature, "selected");
+      }
+      this.selectedFeature = null;
+      this.selectedLayerId = null;
+    }
+  }
+
   /**
    * Ajoute à la carte la géométrie de la feature cliquée dans un GFI
    * @param {*} gfiGeom
@@ -753,6 +800,7 @@ class MapInteractivity {
    * Supprime les donnés dans les sources
    */
   #clearSources() {
+    this.#clearFeatureState();
     this.map.off("moveend", this.handleUpdateHighlightedGeom);
     if (this.handleUpdateHighlightedGeom.cancel) {
       this.handleUpdateHighlightedGeom.cancel();
