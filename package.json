@@ -37,7 +37,7 @@
   "license": "GPLv3",
   "dependencies": {
     "@capacitor-community/keep-awake": "^8.0.1",
-    "@capacitor/android": "^8.6.3",
+    "@capacitor/android": "^9.1.0",
     "@capacitor/app": "^8.1.1",
     "@capacitor/clipboard": "^8.0.1",
     "@capacitor/core": "^8.6.3",
