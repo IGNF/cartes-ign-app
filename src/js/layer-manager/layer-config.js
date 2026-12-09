@@ -54,6 +54,12 @@ const getLayerProps = (id) => {
   var style;
   if (isVector) {
     style = props.styles[0];
+    if (process.env.NODE_ENV === "development" || process.env.LOCAL_CONFIG === "true") {
+      style = props.styles.find((url) => url.startsWith("data/"));
+      if (!style) {
+        throw new Error(`Missing local vector style for layer ${id}`);
+      }
+    }
   } else {
     style = props.style || "normal";
   }
