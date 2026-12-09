@@ -36,6 +36,9 @@ Les commandes de développement (`serve:dev`, `build:dev` et les commandes mobil
 qui utilisent `build:dev`) chargent uniquement les configurations locales du
 dossier `config/`, sans requête vers les serveurs de configuration. Les couches
 temporaires et le fil d'actualités, sans équivalent local, restent vides.
+Les styles vectoriels sont également chargés depuis leur fichier embarqué
+`data/`, plutôt que depuis leur URL distante. Les sources de données et les
+ressources référencées par ces styles peuvent toujours nécessiter le réseau.
 
 Pour activer ce même mode avec un build de production (par exemple dans une image
 Docker de test) :
