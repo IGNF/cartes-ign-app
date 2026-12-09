@@ -43,7 +43,7 @@
     "@capacitor/core": "^8.6.3",
     "@capacitor/device": "^8.0.3",
     "@capacitor/filesystem": "^8.1.2",
-    "@capacitor/geolocation": "^8.2.0",
+    "@capacitor/geolocation": "^9.0.0",
     "@capacitor/ios": "^8.6.3",
     "@capacitor/keyboard": "^8.0.5",
     "@capacitor/local-notifications": "^8.2.1",
