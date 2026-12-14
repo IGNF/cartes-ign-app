@@ -349,7 +349,7 @@ function app() {
   });
 
   // Load all images from a folder using require.context
-  const mapAssetsCtx = require.context("../map-assets/", false, /\.(png|json)$/);
+  const mapAssetsCtx = require.context("../map-assets/", false, /\.(png|svg|json)$/);
   loadImagesFromFolder(map, mapAssetsCtx).catch((err) => {
     console.warn("Error loading compare landmark images:", err);
   });

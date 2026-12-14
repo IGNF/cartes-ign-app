@@ -279,6 +279,7 @@
       "source": "Datatourisme (ADN Tourisme)",
       "format": "application/vnd.pmtiles",
       "styles": ["https://ignf.github.io/cartes-ign-app/datatourisme.json", "data/datatourisme.json"],
+      "stylesClustered": ["https://ignf.github.io/cartes-ign-app/datatourisme-clustered.json", "data/datatourisme-clustered.json"],
       "maj": "Juin 2026, mise à jour quotidienne"
     },
     "IGNF_SENTIERS-RANDONNEE-BALISES$TMS": {

@@ -18,7 +18,10 @@ vi.mock("../../src/js/dom", () => ({
   },
 }));
 vi.mock("../../src/js/layer-manager/layer-config", () => ({
-  default: { getTempLayers: vi.fn().mockReturnValue([]) },
+  default: {
+    getTempLayers: vi.fn().mockReturnValue([]),
+    isClusteredLayer: vi.fn((id) => ["first$TMS", "second$PMTILES", "event"].includes(id)),
+  },
 }));
 vi.mock("../../src/js/map-interactivity/feature-property-filter", () => ({ default: vi.fn() }));
 vi.mock("../../src/js/map-interactivity/gfi-rules", () => ({
@@ -45,6 +48,8 @@ describe("MapInteractivity landmark clicks", () => {
       on: vi.fn(),
       off: vi.fn(),
       queryRenderedFeatures: vi.fn(),
+      easeTo: vi.fn(),
+      getZoom: vi.fn(() => 8),
     };
     interactivity = new MapInteractivity(map);
   });
@@ -70,6 +75,52 @@ describe("MapInteractivity landmark clicks", () => {
     expect(map.queryRenderedFeatures).toHaveBeenCalledOnce();
     expect(DOM.$backTopLeftBtn.click).not.toHaveBeenCalled();
     expect(map.once).toHaveBeenLastCalledWith("click", interactivity.handleInfoOnMapSafe);
+  });
+
+  it.each(["first$TMS", "second$PMTILES"])("zooms to the expansion zoom when clicking a cluster in %s", async (group) => {
+    map.queryRenderedFeatures.mockReturnValue([{
+      source: "cluster-source",
+      layer: { id: `cluster-counts$$$${group}`, metadata: { group } },
+      properties: { cluster: true, expansion_zoom: 12 },
+      geometry: { type: "Point", coordinates: [2.35, 48.86] },
+    }]);
+
+    interactivity.handleInfoOnMapSafe({ point: { x: 100, y: 100 } });
+    await vi.advanceTimersByTimeAsync(250);
+
+    expect(map.easeTo).toHaveBeenCalledWith({ center: [2.35, 48.86], zoom: 12 });
+    expect(map.once).toHaveBeenLastCalledWith("click", interactivity.handleInfoOnMapSafe);
+  });
+
+  it.each([
+    ["cluster-counts$$$first$TMS", "cluster-source"],
+    ["cluster-counts", "event"],
+  ])("recognizes a cluster without group metadata for %s", async (id, source) => {
+    map.queryRenderedFeatures.mockReturnValue([{
+      source,
+      layer: { id },
+      properties: { cluster: true },
+      geometry: { type: "Point", coordinates: [2.35, 48.86] },
+    }]);
+
+    interactivity.handleInfoOnMapSafe({ point: { x: 100, y: 100 } });
+    await vi.advanceTimersByTimeAsync(250);
+
+    expect(map.easeTo).toHaveBeenCalledWith({ center: [2.35, 48.86], zoom: 10 });
+  });
+
+  it("does not treat a cluster-like feature from an unconfigured layer as a clustered layer", async () => {
+    map.queryRenderedFeatures.mockReturnValue([{
+      source: "other",
+      layer: { id: "other", metadata: { group: "other" } },
+      properties: { cluster: true, expansion_zoom: 12 },
+      geometry: { type: "Point", coordinates: [2.35, 48.86] },
+    }]);
+
+    interactivity.handleInfoOnMapSafe({ point: { x: 100, y: 100 } });
+    await vi.advanceTimersByTimeAsync(250);
+
+    expect(map.easeTo).not.toHaveBeenCalled();
   });
 
   it("waits 250 ms before processing a single click", async () => {
