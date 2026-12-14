@@ -5,6 +5,7 @@
  */
 
 import IsochroneDOM from "./isochrone-dom";
+import { filterClusteredLayer, restoreClusteredLayers } from "./clustered-layer-filter";
 import Globals from "../globals";
 import LayersGroup from "../layer-manager/layer-group";
 
@@ -90,6 +91,7 @@ class Isochrone {
     // filtre spécifique d'affichage des POI
     this.filter = null;
     this.previousFilters = {};
+    this.previousClusteredLayerFilters = {};
 
     this.#addSourcesAndLayers();
 
@@ -372,7 +374,7 @@ class Isochrone {
       this.addedTempLayers = [];
       settings.tempLayersToDisplay.forEach((id) => {
         let isAdded = true;
-        if (this.map.getLayer(`${id}$$$${id}`)) {
+        if (LayersGroup.getGroupLayers(id).length > 0) {
           document.getElementById(id).click();
           isAdded = false;
         }
@@ -382,7 +384,11 @@ class Isochrone {
         }
         const addLayerCallback = (e) => {
           if (e.detail.id === id) {
-            this.map.setFilter(`${id}$$$${id}`, ["within", this.polygon]);
+            if (e.detail.options.clustered) {
+              filterClusteredLayer(this.map, LayersGroup.getGroupLayers(id), this.polygon, this.previousClusteredLayerFilters);
+            } else {
+              this.map.setFilter(`${id}$$$${id}`, ["within", this.polygon]);
+            }
             Globals.manager.removeEventListener("addlayer", addLayerCallback);
           }
         };
@@ -394,7 +400,7 @@ class Isochrone {
       this.addedLayers = [];
       settings.layersToDisplay.forEach((id) => {
         let isAdded = true;
-        if (this.map.getLayer(id)) {
+        if (LayersGroup.getGroupLayers(id.split("$$$")[1]).length > 0) {
           document.getElementById(id.split("$$$")[1]).click();
           isAdded = false;
         }
@@ -404,7 +410,11 @@ class Isochrone {
         }
         const addLayerCallback = (e) => {
           if (e.detail.id === id.split("$$$")[1]) {
-            this.map.setFilter(id, ["within", this.polygon]);
+            if (e.detail.options.clustered) {
+              filterClusteredLayer(this.map, LayersGroup.getGroupLayers(e.detail.id), this.polygon, this.previousClusteredLayerFilters);
+            } else {
+              this.map.setFilter(id, ["within", this.polygon]);
+            }
             Globals.manager.removeEventListener("addlayer", addLayerCallback);
           }
         };
@@ -509,7 +519,8 @@ class Isochrone {
     }
     if (this.tempLayers && this.tempLayers.length > 0) {
       this.tempLayers.forEach((layer) => {
-        if (this.map.getLayer(`${layer.id}$$$${layer.id}`)) {
+        if (this.map.getLayer(`${layer.id}$$$${layer.id}`)
+          && !Object.prototype.hasOwnProperty.call(this.previousClusteredLayerFilters, `${layer.id}$$$${layer.id}`)) {
           this.map.setFilter(`${layer.id}$$$${layer.id}`, null);
         }
       });
@@ -519,16 +530,19 @@ class Isochrone {
     }
     if (this.isochroneLayers && this.isochroneLayers.length > 0) {
       this.isochroneLayers.forEach((layer) => {
-        if (this.map.getLayer(`${layer.layerInLayerId}$$$${layer.layerId}`)) {
-          this.map.setFilter(`${layer.layerInLayerId}$$$${layer.layerId}`, null);
+        const layerId = `${layer.layerInLayerId}$$$${layer.layerId}`;
+        if (this.map.getLayer(layerId) && !Object.prototype.hasOwnProperty.call(this.previousClusteredLayerFilters, layerId)) {
+          this.map.setFilter(layerId, null);
         }
       });
       this.addedLayers.forEach((id) => {
         document.getElementById(id.split("$$$")[1]).click();
       });
     }
+    restoreClusteredLayers(this.map, this.previousClusteredLayerFilters);
     this.filter = null;
     this.previousFilters = {};
+    this.previousClusteredLayerFilters = {};
     if (Globals.searchResultMarker != null) {
       Globals.searchResultMarker.remove();
       Globals.searchResultMarker = null;

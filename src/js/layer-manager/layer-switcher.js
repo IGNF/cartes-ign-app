@@ -708,6 +708,7 @@ class LayerSwitcher extends EventTarget {
       legendUrl: props.legendUrl ? props.legendUrl : LegendNotFound,
       style: props.style,
       fallbackStyle: props.fallbackStyle,
+      clustered: props.clustered || false,
       type: props.type,
       base: props.base,
       opacity: layerOptions.opacity,
