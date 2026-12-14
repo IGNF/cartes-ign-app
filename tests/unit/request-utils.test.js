@@ -26,12 +26,12 @@ describe("fetchJsonWithRetry", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it("aborts a slow attempt and retries once after one second", async () => {
+  it("aborts a slow attempt and retries once after five seconds", async () => {
     fetchMock.mockImplementationOnce(() => new Promise(() => {}));
     fetchMock.mockResolvedValueOnce({ ok: true, json: async () => ({ retried: true }) });
     const request = fetchJsonWithRetry("slow");
 
-    await vi.advanceTimersByTimeAsync(999);
+    await vi.advanceTimersByTimeAsync(4999);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(fetchMock.mock.calls[0][1].signal.aborted).toBe(false);
     await vi.advanceTimersByTimeAsync(1);
@@ -89,7 +89,7 @@ describe("fetchJsonWithRetry", () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it.each([500, 1500])("cancels the active attempt at %i ms without retrying", async (delay) => {
+  it.each([500, 5500])("cancels the active attempt at %i ms without retrying", async (delay) => {
     const controller = new AbortController();
     fetchMock.mockImplementation(() => new Promise(() => {}));
     const result = expect(fetchJsonWithRetry("cancelled", controller.signal)).rejects.toThrow();
@@ -99,7 +99,7 @@ describe("fetchJsonWithRetry", () => {
     await result;
     await vi.advanceTimersByTimeAsync(10000);
 
-    expect(fetchMock).toHaveBeenCalledTimes(delay < 1000 ? 1 : 2);
+    expect(fetchMock).toHaveBeenCalledTimes(delay < 5000 ? 1 : 2);
     expect(fetchMock.mock.calls.every(([, options]) => options.signal.aborted)).toBe(true);
     expect(vi.getTimerCount()).toBe(0);
   });

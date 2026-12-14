@@ -45,13 +45,13 @@ export async function fetchJson(url, timeout = 5000, signal) {
 
 export async function fetchJsonWithRetry(url, signal) {
   try {
-    return await fetchJson(url, 1000, signal);
+    return await fetchJson(url, 5000, signal);
   } catch (err) {
     if (signal?.aborted) {
       throw err;
     }
     // Keep both attempts within a total timeout of ten seconds.
-    return fetchJson(url, 9000, signal);
+    return fetchJson(url, 5000, signal);
   }
 }
 
