@@ -13,6 +13,7 @@ import RouteDrawLayers from "./route-draw-styles";
 import Reverse from "../services/reverse";
 
 import GisUtils from "../utils/gis-utils";
+import { fetchJsonWithRetry } from "../utils/request-utils";
 
 import * as MapLibreGL from "maplibre-gl";
 import { Toast } from "@capacitor/toast";
@@ -825,11 +826,7 @@ class RouteDraw {
       this.loading = true;
       let json;
       try {
-        var response = await fetch(url, { signal: this.abortController.signal });
-        if (!response.ok) {
-          throw Error;
-        }
-        json = await response.json();
+        json = await fetchJsonWithRetry(url, this.abortController.signal);
       } catch (err) {
         this.loading = false;
         // TODO "Erreur lors de l'ajout du point"
@@ -949,11 +946,7 @@ class RouteDraw {
     });
     let json;
     try {
-      var response = await fetch(url, { signal: this.abortController.signal });
-      if (!response.ok) {
-        throw Error;
-      }
-      json = await response.json();
+      json = await fetchJsonWithRetry(url, this.abortController.signal);
     } catch (err) {
       // TODO "Erreur lors de l'ajout du point"
       return;

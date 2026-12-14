@@ -7,10 +7,19 @@
 let proj4Instance = null;
 let proj4Promise = null;
 
-export async function fetchJson(url, timeout = 5000) {
+export async function fetchJson(url, timeout = 5000, signal) {
+  if (signal?.aborted) {
+    throw signal.reason;
+  }
   const controller = new AbortController();
   let timeoutId;
+  let onAbort;
   const deadline = new Promise((resolve, reject) => {
+    onAbort = () => {
+      reject(signal.reason);
+      controller.abort();
+    };
+    signal?.addEventListener("abort", onAbort, { once: true });
     timeoutId = setTimeout(() => {
       reject(new Error(`Request timed out: ${url}`));
       controller.abort();
@@ -30,6 +39,19 @@ export async function fetchJson(url, timeout = 5000) {
     ]);
   } finally {
     clearTimeout(timeoutId);
+    signal?.removeEventListener("abort", onAbort);
+  }
+}
+
+export async function fetchJsonWithRetry(url, signal) {
+  try {
+    return await fetchJson(url, 1000, signal);
+  } catch (err) {
+    if (signal?.aborted) {
+      throw err;
+    }
+    // Keep both attempts within a total timeout of ten seconds.
+    return fetchJson(url, 9000, signal);
   }
 }
 
