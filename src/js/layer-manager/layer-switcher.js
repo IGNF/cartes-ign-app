@@ -255,15 +255,24 @@ class LayerSwitcher extends EventTarget {
   #getIndexLayer(pos) {
     var index = 0;
     if (pos === 0) {
-      index = 0;
-    } else {
-      const entries = Object.entries(this.layers);
-      for (let i = 0; i < pos; i++) {
-        const id = entries.find((e) => { return e[1].position === i; })[0];
-        index += LayersGroup.getGroupLayers(id).length;
-      }
+      return index;
     }
-    return index;
+    const entries = Object.entries(this.layers);
+    for (let i = 0; i < pos; i++) {
+      const id = entries.find((e) => { return e[1].position === i; })[0];
+      index += LayersGroup.getGroupLayers(id).length;
+    }
+    const layers = this.map.getStyle().layers;
+    const poiId = Globals.poi?.id;
+    let styleIndex = 0;
+    // Les POI ne font pas partie des positions du gestionnaire.
+    while (styleIndex < layers.length && (index > 0 || (poiId && layers[styleIndex].metadata?.group === poiId))) {
+      if (!poiId || layers[styleIndex].metadata?.group !== poiId) {
+        index--;
+      }
+      styleIndex++;
+    }
+    return styleIndex;
   }
 
   /**

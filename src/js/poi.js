@@ -8,6 +8,7 @@ import { Capacitor } from "@capacitor/core";
 
 import LayersConfig from "./layer-manager/layer-config";
 import LayersGroup from "./layer-manager/layer-group";
+import { positionPoiLayers } from "./poi-layer-order";
 
 import { config } from "./utils/config-utils";
 import DomUtils from "./utils/dom-utils";
@@ -61,8 +62,20 @@ class POI {
 
     this.#render();
     this.#listeners();
+    ["addlayer", "removelayer", "movelayer"].forEach((eventName) => {
+      Globals.manager.addEventListener(eventName, () => this.#positionLayers());
+    });
 
     return this;
+  }
+
+  #positionLayers() {
+    positionPoiLayers(
+      this.map,
+      new Set(LayersConfig.getBaseLayers()),
+      this.id,
+      (groupId, beforeId) => LayersGroup.moveGroup(groupId, beforeId),
+    );
   }
 
   /**
@@ -138,6 +151,7 @@ class POI {
           }
         });
         LayersGroup.addGroup(this.id, data.layers);
+        this.#positionLayers();
       })
       .catch((e) => {
         throw new Error(e);
