@@ -19,6 +19,21 @@
 import Globals from "../globals";
 import { config } from "../utils/config-utils";
 
+const hasClusteredTempLayer = (layer) => Boolean(layer && layer.layerUrlClustered && layer.layerClustered);
+const hasClusteredThematicLayer = (layer) => Boolean(
+  layer && Array.isArray(layer.stylesClustered)
+  && typeof layer.stylesClustered[0] === "string" && layer.stylesClustered[0],
+);
+
+const isClusteredLayer = (id) => {
+  const tempLayer = config.tempLayers.find((item) => item.id === id);
+  if (tempLayer) {
+    return hasClusteredTempLayer(tempLayer);
+  }
+  const isVector = ["TMS", "PMTILES", "GEOJSON"].includes(id?.split("$")[1]);
+  return isVector && hasClusteredThematicLayer(config.configLayers.layers[id]);
+};
+
 /**
  * Obtenir la configuration des tags associés à une couche
  * @param {*} id
@@ -51,21 +66,22 @@ const getLayerProps = (id) => {
   if (id.split("$")[1] === "TMS" || id.split("$")[1] === "PMTILES" || id.split("$")[1] === "GEOJSON") {
     isVector = true;
   }
+  const clustered = isVector && hasClusteredThematicLayer(props);
   var style;
+  var fallbackStyle = "";
   if (isVector) {
-    style = props.styles[0];
+    const styles = clustered ? props.stylesClustered : props.styles;
+    style = styles[0];
+    fallbackStyle = styles[1];
     if (process.env.NODE_ENV === "development" || process.env.LOCAL_CONFIG === "true") {
-      style = props.styles.find((url) => url.startsWith("data/"));
+      style = styles.find((url) => url.startsWith("data/"));
       if (!style) {
         throw new Error(`Missing local vector style for layer ${id}`);
       }
+      fallbackStyle = style;
     }
   } else {
     style = props.style || "normal";
-  }
-  var fallbackStyle = "";
-  if (isVector) {
-    fallbackStyle = props.styles[1];
   }
   var format = props.format;
   var minNativeZoom = props.minNativeZoom || 0;
@@ -98,6 +114,7 @@ const getLayerProps = (id) => {
     fallbackStyle: (isVector) ? fallbackStyle : style || "normal",
     format: format || "",
     url: props.serverUrl,
+    clustered,
     minNativeZoom: minNativeZoom,
     maxNativeZoom: maxNativeZoom,
     interactive: interactive,
@@ -112,16 +129,12 @@ const getLayerProps = (id) => {
 
 /**
  * Une couche temporaire peut fournir en plus de sa donnée "normale" (layerUrl/layer)
- * une variante clusterisée (layerUrlClustered/layerClustered). Les anciennes versions
+ * une variante clusterisée (layerUrlClustered et layerClustered). Les anciennes versions
  * de l'app ne connaissent pas ces champs et continuent donc d'utiliser la donnée normale,
  * tandis que les versions récentes privilégient la variante clusterisée si elle est fournie.
  * @param {*} tempLayer
  * @returns
  */
-const hasClusteredTempLayer = (tempLayer) => {
-  return Boolean(tempLayer.layerUrlClustered && tempLayer.layerClustered);
-};
-
 /**
  * Obtenir la liste des propriétés d'une couche temporaire
  * @param {*} id
@@ -142,6 +155,7 @@ const getTempLayerProps = (id) => {
     fallbackStyle: "",
     format: "",
     url: clustered ? props.layerUrlClustered : props.layerUrl,
+    clustered,
     minNativeZoom: 0,
     maxNativeZoom: 20,
     interactive: true,
@@ -428,6 +442,7 @@ const createRasterSource = (id) => {
 };
 
 export default {
+  isClusteredLayer,
   getLayerProps,
   getBaseLayers,
   getRLTLayers,
