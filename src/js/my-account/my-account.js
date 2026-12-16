@@ -326,7 +326,7 @@ class MyAccount {
           }
           this.#updateSources();
         }, 20);
-        Globals.menu.open("position%pr");
+        Globals.menu.open("position%pr", 1);
       });
     });
     this.map.on("click", MyAccountLayers["line-casing"].id, (e) => {

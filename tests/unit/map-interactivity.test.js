@@ -195,6 +195,12 @@ describe("MapInteractivity feature-state selection", () => {
     interactivity = new MapInteractivity(map, {});
   });
 
+  it("opens the clicked object's information at the intermediate scroll anchor", async () => {
+    await interactivity.handleInfoOnMap(event);
+
+    expect(Globals.menu.open).toHaveBeenCalledExactlyOnceWith("position%TEST$TMS", 1);
+  });
+
   it("selects only the clicked id without copying its geometry and clears only the selected state", async () => {
     await interactivity.handleInfoOnMap(event);
     const target = { source: "test-source", sourceLayer: "test-source-layer", id: 0 };

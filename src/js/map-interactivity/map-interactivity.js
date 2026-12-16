@@ -273,7 +273,7 @@ class MapInteractivity {
           hideCallback: deselectPoiCallback,
           type: "osm",
         }).then(() => {
-          Globals.menu.open("position%poi");
+          Globals.menu.open("position%poi", 1);
         });
         this.map.once("click", this.handleInfoOnMapSafe);
         return;
@@ -393,11 +393,7 @@ class MapInteractivity {
           type: type,
           feature: features[0],
         }).then(() => {
-          Globals.menu.open("position%" + features[0].layer.id.split("$$$")[1]);
-          if (type === "geotrek" || type === "sentiers-balises") {
-            Globals.currentScrollIndex = 1;
-            Globals.menu.updateScrollAnchors();
-          }
+          Globals.menu.open("position%" + features[0].layer.id.split("$$$")[1], 1);
           this.map.once("click", this.handleInfoOnMapSafe);
         });
         return;
@@ -456,7 +452,7 @@ class MapInteractivity {
           html2: resp.html2,
           htmlBeforeAddress: resp.htmlBeforeAddress,
         });
-        Globals.menu.open("position%" + resp.layer);
+        Globals.menu.open("position%" + resp.layer, 1);
         this.map.once("click", this.handleInfoOnMapSafe);
         return;
       }).catch(async () => {
@@ -472,7 +468,7 @@ class MapInteractivity {
             html2: featureHTML.after,
             htmlBeforeAddress: featureHTML.htmlBeforeAddress,
           });
-          Globals.menu.open("position%planinteractif");
+          Globals.menu.open("position%planinteractif", 1);
           this.selectedCleabs = features[0].properties.cleabs;
           this.selectedSource = "bdtopo";
           this.selectedFeatureType = features[0].geometry.type;
