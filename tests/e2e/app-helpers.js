@@ -1,12 +1,13 @@
 import { expect } from "@playwright/test";
+import onboardingConfig from "../../src/js/onboarding-config.json";
 
 export async function configureAppTest(page) {
-  await page.addInitScript(() => {
+  await page.addInitScript((onboardingId) => {
     localStorage.setItem("hasBeenLaunched", "true");
-    localStorage.setItem("lastOnboardId", "5");
+    localStorage.setItem("lastOnboardId", String(onboardingId));
     localStorage.setItem("dontShowOnboardAgain", "true");
     localStorage.setItem("dontShowEditoAgain", "true");
-  });
+  }, onboardingConfig.id);
 
   await page.route("**/cartes-ign-temp-layers/temp_layers_config.json", async (route) => {
     await route.fulfill({
