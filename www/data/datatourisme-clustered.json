@@ -1,0 +1,111 @@
+{
+  "version": 8,
+  "name": "Animations locales",
+  "glyphs": "https://data.geopf.fr/annexes/ressources/vectorTiles/fonts/{fontstack}/{range}.pbf",
+  "sprite": "data/poi-osm-sprite",
+  "sources": {
+    "datatourisme-clustered": {
+      "type": "vector",
+      "url": "pmtiles://https://data.geopf.fr/chunk/telechargement/download/DATATOURISME.FMA/archive/data-clustered.pmtiles",
+      "promoteId": { "pois" : "uri" }
+    }
+  },
+  "transition": {
+    "duration": 300,
+    "delay": 0
+  },
+  "layers": [
+    {
+      "id": "datatourisme-clusters-back-stroke",
+      "source": "datatourisme-clustered",
+      "source-layer": "pois",
+      "type": "circle",
+      "filter": ["==", ["get", "cluster"], true],
+      "paint": {
+        "circle-color": "hsl(162, 50%, 52%)",
+        "circle-pitch-scale": "viewport",
+        "circle-radius": [
+          "let", "countFactor",
+          ["interpolate", ["linear"], ["get", "point_count"], 1, 1, 10, 1.2, 50, 1.4, 200, 1.6, 1000, 1.8],
+          ["interpolate", ["exponential", 1.5], ["zoom"],
+            9, ["+", 3, ["*", 96, 0.15, ["var", "countFactor"]]],
+            15, ["+", 3, ["*", 96, 0.25, ["var", "countFactor"]]],
+            19, ["+", 3, ["*", 96, 0.3, ["var", "countFactor"]]]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "datatourisme-clusters",
+      "source": "datatourisme-clustered",
+      "source-layer": "pois",
+      "type": "circle",
+      "filter": ["==", ["get", "cluster"], true],
+      "paint": {
+        "circle-color": "hsl(162, 50%, 82%)",
+        "circle-stroke-color": "#fff",
+        "circle-stroke-width": 2,
+        "circle-pitch-scale": "viewport",
+        "circle-radius": [
+          "let", "countFactor",
+          ["interpolate", ["linear"], ["get", "point_count"], 1, 1, 10, 1.2, 50, 1.4, 200, 1.6, 1000, 1.8],
+          ["interpolate", ["exponential", 1.5], ["zoom"],
+            9, ["*", 96, 0.15, ["var", "countFactor"]],
+            15, ["*", 96, 0.25, ["var", "countFactor"]],
+            19, ["*", 96, 0.3, ["var", "countFactor"]]]
+        ]
+      }
+    },
+    {
+      "id": "datatourisme-cluster-counts",
+      "source": "datatourisme-clustered",
+      "source-layer": "pois",
+      "type": "symbol",
+      "filter": ["==", ["get", "cluster"], true],
+      "layout": {
+        "text-field": [
+          "format",
+          ["image", "datatourisme-fma-icon"], {},
+          " ", {},
+          ["to-string", ["get", "point_count_abbreviated"]], {
+            "vertical-align": "center"
+          }
+        ],
+        "text-font": ["Source Sans Pro Bold"],
+        "text-size": 11,
+        "text-anchor": "center",
+        "text-allow-overlap": true
+      },
+      "paint": {
+        "text-color": "#000000"
+      }
+    },
+    {
+      "id": "datatourisme-icon-back-circle-blur",
+      "source": "datatourisme-clustered",
+      "source-layer": "pois",
+      "type": "circle",
+      "filter": ["==", ["get", "cluster"], false],
+      "paint": {
+        "circle-color": "#000",
+        "circle-radius": 10,
+        "circle-blur": 0.75,
+        "circle-opacity": 0.25,
+        "circle-translate": [0, -6]
+      }
+    },
+    {
+      "id": "datatourisme-icon",
+      "source": "datatourisme-clustered",
+      "source-layer": "pois",
+      "type": "symbol",
+      "filter": ["==", ["get", "cluster"], false],
+      "layout": {
+        "icon-image": "datatourisme-fma-pin",
+        "icon-allow-overlap": true,
+        "icon-size": 0.5,
+        "icon-anchor": "bottom"
+      }
+    }
+  ]
+}

@@ -16,7 +16,7 @@
 export async function loadImagesFromFolder(map, requireContext, options = {}) {
   const {
     imageNamePrefix = "",
-    fileExtensions = [".png"]
+    fileExtensions = [".png", ".svg"]
   } = options;
 
   const keys = requireContext.keys();
@@ -50,8 +50,16 @@ export async function loadImagesFromFolder(map, requireContext, options = {}) {
     }
 
     // Load and add the image to the map
-    const promise = map.loadImage(imageUrl).then((image) => {
-      map.addImage(imageName, image.data, imageOptions);
+    const imagePromise = key.endsWith(".svg")
+      ? new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error(`Failed to load SVG image: ${imageUrl}`));
+        image.src = imageUrl;
+      })
+      : map.loadImage(imageUrl).then((image) => image.data);
+    const promise = imagePromise.then((image) => {
+      map.addImage(imageName, image, imageOptions);
     }).catch((err) => {
       console.warn(`Failed to load image "${imageName}":`, err);
     });

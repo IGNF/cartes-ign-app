@@ -4,7 +4,7 @@
  * This program and the accompanying materials are made available under the terms of the GPL License, Version 3.0.
  */
 
-import interactivityStyles from "./map-interactivity-styles";
+import interactivityStyles, { selectionCircleRadius } from "./map-interactivity-styles";
 
 export const defaultSelectionPrefix = "map-interactivity-default-selection-";
 
@@ -22,13 +22,33 @@ export function withDefaultSelectionStyles(layers) {
   }
 
   const defaults = [];
+  const pointDefaults = new Map();
   for (const target of targets.values()) {
-    if (target.some((layer) => layer.metadata?.state === "selected")) {
+    const firstPoint = target.find((layer) => ["circle", "symbol"].includes(layer.type) && layer.metadata?.state !== "selected");
+    const hasCustomPoint = target.some((layer) => ["circle", "symbol"].includes(layer.type) && layer.metadata?.state === "selected");
+    if (firstPoint && !hasCustomPoint) {
+      pointDefaults.set(firstPoint, {
+        ...interactivityStyles.point,
+        id: `${defaultSelectionPrefix}${firstPoint.id}-point`,
+        metadata: { state: "selected", selectionGeometry: "Point" },
+        source: firstPoint.source,
+        ...(firstPoint["source-layer"] ? { "source-layer": firstPoint["source-layer"] } : {}),
+        minzoom: firstPoint.minzoom ?? 0,
+        maxzoom: firstPoint.maxzoom ?? 24,
+        layout: { visibility: firstPoint.layout?.visibility ?? "visible" },
+        filter: firstPoint.filter ?? ["==", ["geometry-type"], "Point"],
+        paint: {
+          ...interactivityStyles.point.paint,
+          "circle-radius": selectionCircleRadius(["coalesce", ["feature-state", "selectionProgress"], 0]),
+          "circle-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 0.6, 0],
+        },
+      });
+    }
+    if (target.some((layer) => layer.metadata?.state === "selected" && ["line", "fill", "fill-extrusion"].includes(layer.type))) {
       continue;
     }
     const first = target[0];
     for (const [name, geometry, template] of [
-      ["point", "Point", interactivityStyles.point],
       ["line", "LineString", interactivityStyles.line],
       ["polygon", "Polygon", interactivityStyles.polygon],
       ["polygon-outline", "Polygon", interactivityStyles["polygon-outline"]],
@@ -56,5 +76,5 @@ export function withDefaultSelectionStyles(layers) {
       });
     }
   }
-  return [...layers, ...defaults];
+  return [...layers.flatMap((layer) => pointDefaults.has(layer) ? [pointDefaults.get(layer), layer] : [layer]), ...defaults];
 }

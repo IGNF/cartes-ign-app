@@ -233,8 +233,34 @@ const addGray = (id) => {
     });
   }
 
+  function hsl2nb (value) {
+    return value.replace(/hsla?\([^)]*\)/gi, (color) => {
+      const number = "[+-]?(?:\\d*\\.\\d+|\\d+\\.?\\d*)(?:e[+-]?\\d+)?";
+      const comma = new RegExp(`^hsla?\\(\\s*(${number})(?:deg)?\\s*,\\s*(${number})%\\s*,\\s*(${number})%(?:\\s*,\\s*(${number})(%)?)?\\s*\\)$`, "i");
+      const space = new RegExp(`^hsla?\\(\\s*(${number})(?:deg)?\\s+(${number})%\\s+(${number})%(?:\\s*\\/\\s*(${number})(%)?)?\\s*\\)$`, "i");
+      const match = color.match(comma) || color.match(space);
+      if (!match || match.slice(1, 5).some((part) => part !== undefined && !Number.isFinite(Number(part)))) {
+        throw new Error(`Unsupported HSL color: ${color}`);
+      }
+
+      const hue = ((Number(match[1]) % 360) + 360) % 360;
+      const saturation = Math.min(1, Math.max(0, Number(match[2]) / 100));
+      const lightness = Math.min(1, Math.max(0, Number(match[3]) / 100));
+      const alpha = match[4] === undefined ? 1 : Math.min(1, Math.max(0, Number(match[4]) / (match[5] ? 100 : 1)));
+      const a = saturation * Math.min(lightness, 1 - lightness);
+      const channel = (offset) => {
+        const k = (offset + hue / 30) % 12;
+        return Math.round(255 * (lightness - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+      };
+      const grayscale = nb((channel(0) << 16) | (channel(8) << 8) | channel(4)).padStart(6, "0");
+      if (alpha === 1) return `#${grayscale}`;
+      const gray = parseInt(grayscale.slice(0, 2), 16);
+      return `rgba(${gray}, ${gray}, ${gray}, ${alpha})`;
+    });
+  }
+
   const convert = (value) => {
-    return hexa2nb(hexa32hexa(rgba2hexa(value)));
+    return hsl2nb(hexa2nb(hexa32hexa(rgba2hexa(value))));
   };
 
   var layers = Globals.map.getStyle().layers;
@@ -283,6 +309,10 @@ const addGray = (id) => {
               if (!wasCopied) {
                 originalLayerColors[layer.id]["text-field"] = structuredClone(value);
                 wasCopied = true;
+              }
+              if (typeof elem[1] === "string") {
+                elem[1] += "__bw";
+                return;
               }
               /* Cas de base, match simple
               dans geotrek, correspond à

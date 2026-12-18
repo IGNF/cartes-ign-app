@@ -1,3 +1,4 @@
+import { Marker } from "maplibre-gl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const toastShow = vi.fn();
@@ -61,6 +62,22 @@ describe("handleIncomingUrl", () => {
       zoom: 12,
     });
     expect(globalsMock.myaccount.addCompareLandmark).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens a shared position at the intermediate scroll anchor", async () => {
+    const { handleIncomingUrl } = await import("../../src/js/utils/url-intent-handler.js");
+    vi.spyOn(Marker.prototype, "addTo").mockReturnThis();
+    const map = { getZoom: vi.fn(() => 8), flyTo: vi.fn(), once: vi.fn() };
+
+    const handled = handleIncomingUrl({
+      url: "https://example.test/?lng=2.35&lat=48.85&z=12",
+      map,
+    });
+
+    expect(handled).toBe(true);
+    expect(map.once).toHaveBeenCalledWith("moveend", expect.any(Function));
+    await map.once.mock.lastCall[1]();
+    expect(globalsMock.menu.open).toHaveBeenCalledExactlyOnceWith("position%lien", 1);
   });
 
   it("opens the newsfeed when a news id is provided", async () => {

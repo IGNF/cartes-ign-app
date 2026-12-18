@@ -15,11 +15,95 @@ describe("Layer group selection styles", () => {
     Globals.map.addLayer.mockClear();
     LayersGroup.addGroup("test", layers);
 
-    expect(firstLoad).toHaveLength(5);
+    expect(firstLoad).toHaveLength(4);
     expect(firstLoad.every((layer) => layer.metadata.group === "test")).toBe(true);
     expect(firstLoad.every((layer) => layer.id.endsWith("$$$test"))).toBe(true);
     expect(Globals.map.addLayer.mock.calls.map(([layer]) => layer)).toEqual(firstLoad);
     expect(layers[0].id).toBe("routes");
+  });
+});
+
+describe("Layer group inline images", () => {
+  it("switches literal inline icons to monochrome and restores the formatted label", () => {
+    const text = ["format", ["image", "test-icon"], {}, "  ", {}, ["get", "count"], {}];
+    const original = structuredClone(text);
+    Globals.map = {
+      getStyle: vi.fn(() => ({
+        layers: [{ id: "inline-label", type: "symbol", metadata: { group: "test" } }],
+      })),
+      getPaintProperty: vi.fn(),
+      getLayoutProperty: vi.fn((id, property) => property === "text-field" ? text : undefined),
+      setLayoutProperty: vi.fn(),
+    };
+
+    LayersGroup.addGray("test");
+    expect(Globals.map.setLayoutProperty).toHaveBeenLastCalledWith(
+      "inline-label", "text-field",
+      ["format", ["image", "test-icon__bw"], {}, "  ", {}, ["get", "count"], {}],
+    );
+
+    LayersGroup.addColor("test");
+    expect(Globals.map.setLayoutProperty).toHaveBeenLastCalledWith("inline-label", "text-field", original);
+  });
+});
+
+describe("Layer group grayscale", () => {
+  it("converts HSL colors and preserves their transparency and original values", () => {
+    const layers = [
+      { id: "cluster", type: "symbol", metadata: { group: "test" } },
+      { id: "background", type: "circle", metadata: { group: "test" } },
+      { id: "route", type: "line", metadata: { group: "test" } },
+    ];
+    const paint = {
+      cluster: { "icon-color": "hsl(162, 50%, 82%)", "icon-halo-color": "hsl(-120deg 100% 50% / 25%)" },
+      background: { "circle-color": "hsl(162, 50%, 52%)" },
+      route: { "line-color": "hsla(10, 95%, 50%, 0.5)" },
+    };
+    Globals.map = {
+      getStyle: vi.fn(() => ({ layers })),
+      getPaintProperty: vi.fn((id, property) => paint[id][property]),
+      getLayoutProperty: vi.fn((id, property) => id === "cluster" && property === "icon-image" ? "test-icon" : undefined),
+      setPaintProperty: vi.fn(),
+      setLayoutProperty: vi.fn(),
+    };
+
+    LayersGroup.addGray("test");
+    expect(Globals.map.setPaintProperty).toHaveBeenCalledWith("cluster", "icon-color", "#dddddd");
+    expect(Globals.map.setPaintProperty).toHaveBeenCalledWith("cluster", "icon-halo-color", "rgba(18, 18, 18, 0.25)");
+    expect(Globals.map.setPaintProperty).toHaveBeenCalledWith("background", "circle-color", "#a5a5a5");
+    expect(Globals.map.setPaintProperty).toHaveBeenCalledWith("route", "line-color", "rgba(86, 86, 86, 0.5)");
+    expect(Globals.map.setLayoutProperty).toHaveBeenCalledWith("cluster", "icon-image", "test-icon__bw");
+
+    LayersGroup.addColor("test");
+    expect(Globals.map.setPaintProperty).toHaveBeenCalledWith("cluster", "icon-color", paint.cluster["icon-color"]);
+    expect(Globals.map.setPaintProperty).toHaveBeenCalledWith("route", "line-color", paint.route["line-color"]);
+    expect(Globals.map.setLayoutProperty).toHaveBeenCalledWith("cluster", "icon-image", "test-icon");
+  });
+
+  it("converts HSL colors in step expressions without changing thresholds", () => {
+    const color = ["step", ["get", "value"], "hsl(0, 100%, 50%)", 10, "hsl(120, 100%, 50%)"];
+    Globals.map = {
+      getStyle: vi.fn(() => ({ layers: [{ id: "route", type: "line", metadata: { group: "test" } }] })),
+      getPaintProperty: vi.fn((id, property) => property === "line-color" ? color : undefined),
+      setPaintProperty: vi.fn(),
+    };
+
+    LayersGroup.addGray("test");
+    expect(Globals.map.setPaintProperty).toHaveBeenCalledWith(
+      "route", "line-color", ["step", ["get", "value"], "#363636", 10, "#b6b6b6"],
+    );
+    expect(color[2]).toBe("hsl(0, 100%, 50%)");
+  });
+
+  it("preserves fully transparent HSL colors", () => {
+    Globals.map = {
+      getStyle: vi.fn(() => ({ layers: [{ id: "route", type: "line", metadata: { group: "test" } }] })),
+      getPaintProperty: vi.fn((id, property) => property === "line-color" ? "hsl(480deg 100% 50% / 0%)" : undefined),
+      setPaintProperty: vi.fn(),
+    };
+
+    LayersGroup.addGray("test");
+    expect(Globals.map.setPaintProperty).toHaveBeenCalledWith("route", "line-color", "rgba(182, 182, 182, 0)");
   });
 });
 
