@@ -4,6 +4,15 @@
  * This program and the accompanying materials are made available under the terms of the GPL License, Version 3.0.
  */
 
+export function selectionCircleRadius(radiusRatio) {
+  return [
+    "step", ["zoom"],
+    ["+", 8.5, ["*", 6.5, radiusRatio]],
+    18,
+    ["+", 10.5, ["*", 8.5, radiusRatio]],
+  ];
+}
+
 // styles personnalisés
 const layers = {
   "line": {
@@ -25,9 +34,10 @@ const layers = {
     type: "circle",
     source: "",
     paint: {
-      "circle-radius": 12,
+      "circle-radius": selectionCircleRadius(0),
+      "circle-radius-transition": { duration: 0 },
       "circle-color": "#307CCD",
-      "circle-opacity": 0.85,
+      "circle-opacity": 0.6,
     }
   },
   "polygon": {
@@ -57,15 +67,7 @@ const layers = {
     source: "",
     minzoom: 2,
     paint: {
-      "circle-radius": [
-        "step",
-        [
-          "zoom"
-        ],
-        ["+", 8.5, ["*", 6.5, ["coalesce", ["get", "radiusRatio"], 0]]],
-        18,
-        ["+", 10.5, ["*", 8.5, ["coalesce", ["get", "radiusRatio"], 0]]],
-      ],
+      "circle-radius": selectionCircleRadius(["coalesce", ["get", "radiusRatio"], 0]),
       "circle-opacity": ["coalesce", ["get", "opacity"], 0],
       "circle-color": ["coalesce", ["get", "color"], "#0000CC"]
     }

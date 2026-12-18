@@ -113,4 +113,8 @@ describe("Bundled clustered styles", () => {
       expect(layer.filter).toEqual(["==", ["get", "cluster"], isCluster]);
     }
   });
+
+  it("uses the stable URI for point selection", () => {
+    expect(style.sources["datatourisme-clustered"].promoteId).toEqual({ pois: "uri" });
+  });
 });

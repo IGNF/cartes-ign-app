@@ -6,7 +6,8 @@
   "sources": {
     "datatourisme-clustered": {
       "type": "vector",
-      "url": "pmtiles://https://data.geopf.fr/chunk/telechargement/download/DATATOURISME.FMA/archive/data-clustered.pmtiles"
+      "url": "pmtiles://https://data.geopf.fr/chunk/telechargement/download/DATATOURISME.FMA/archive/data-clustered.pmtiles",
+      "promoteId": { "pois" : "uri" }
     }
   },
   "transition": {

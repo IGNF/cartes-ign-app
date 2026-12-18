@@ -1,14 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../src/js/globals", () => ({ default: {} }));
-vi.mock("../../src/js/layer-manager/layer-config", () => ({ default: {} }));
+vi.mock("../../src/js/layer-manager/layer-config", () => ({ default: { getLayerProps: vi.fn() } }));
+vi.mock("../../src/js/utils/request-utils", () => ({ fetchJson: vi.fn() }));
 vi.mock("sortablejs", () => ({ default: { create: vi.fn() } }));
 
 import Sortable from "sortablejs";
 import Globals from "../../src/js/globals";
+import LayersConfig from "../../src/js/layer-manager/layer-config";
 import LayersGroup from "../../src/js/layer-manager/layer-group";
 import LayerSwitcher from "../../src/js/layer-manager/layer-switcher";
 import { positionPoiLayers } from "../../src/js/poi-layer-order";
+import { fetchJson } from "../../src/js/utils/request-utils";
 
 const poiId = "OSM.POI$TMS";
 const layer = (id, group) => ({ id, metadata: { group } });
@@ -34,6 +37,45 @@ function createMap(layers) {
 describe("OSM POI layer ordering", () => {
   beforeEach(() => {
     Globals.poi = { id: poiId };
+  });
+
+  describe("Vector source identifiers", () => {
+    it("preserves promoted identifiers declared in a loaded style", async () => {
+      const sources = {};
+      Globals.layersDisplayed = [];
+      Globals.online = true;
+      Globals.map = {
+        getStyle: () => ({ layers: [], sources }),
+        addSource: vi.fn((id, source) => { sources[id] = source; }),
+        setSprite: vi.fn(),
+        setGlyphs: vi.fn(),
+      };
+      LayersConfig.getLayerProps.mockReturnValue({
+        type: "vector",
+        style: "https://example.test/style.json",
+        fallbackStyle: "data/style.json",
+      });
+      fetchJson.mockResolvedValue({
+        sources: {
+          events: { type: "vector", tiles: ["https://example.test/{z}/{x}/{y}.pbf"], promoteId: { pois: "uri" } },
+          other: { type: "vector", tiles: ["https://example.test/other/{z}/{x}/{y}.pbf"] },
+        },
+        layers: [],
+        sprite: "https://example.test/sprite",
+        glyphs: "https://example.test/{fontstack}/{range}.pbf",
+      });
+      const target = document.createElement("div");
+      document.body.appendChild(target);
+      try {
+        const switcher = new LayerSwitcher({ target });
+        await switcher.addLayer({ id: "EVENTS$TMS", opacity: 100, visible: true });
+
+        expect(sources.events.promoteId).toEqual({ pois: "uri" });
+        expect(sources.other.promoteId).toBeUndefined();
+      } finally {
+        target.remove();
+      }
+    });
   });
 
   it("places POIs immediately above the highest basemap without reordering other layers", () => {

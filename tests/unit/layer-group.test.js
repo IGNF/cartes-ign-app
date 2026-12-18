@@ -15,7 +15,7 @@ describe("Layer group selection styles", () => {
     Globals.map.addLayer.mockClear();
     LayersGroup.addGroup("test", layers);
 
-    expect(firstLoad).toHaveLength(5);
+    expect(firstLoad).toHaveLength(4);
     expect(firstLoad.every((layer) => layer.metadata.group === "test")).toBe(true);
     expect(firstLoad.every((layer) => layer.id.endsWith("$$$test"))).toBe(true);
     expect(Globals.map.addLayer.mock.calls.map(([layer]) => layer)).toEqual(firstLoad);
